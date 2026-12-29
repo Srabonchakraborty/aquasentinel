@@ -1,0 +1,28 @@
+name: Unpack files
+
+on:
+  push:
+    paths: ['.github/workflows/unpack.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          Z=drive-download-20261204T121834Z-1-001.zip
+          if [ ! -f "$Z" ]; then echo "Already unpacked"; exit 0; fi
+          unzip -q "$Z" -d "$RUNNER_TEMP/a"
+          mkdir -p docs data
+          mv "$RUNNER_TEMP"/a/1_Architecture_Diagram/* docs/
+          mv "$RUNNER_TEMP"/a/2_Synthetic_Data/* data/
+          mv data/original_Data_Pack_samples data/original_samples
+          git rm -q drive-download-*.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs data
+          git commit -m "Unpack the architecture and data files"
+          git push
